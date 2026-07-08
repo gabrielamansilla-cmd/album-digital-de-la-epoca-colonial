@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Álbum Digital: Vestimenta Colonial (1816)</title>
+    <style>
+        :root {
+            --vintage-bg: #f4ecd8;
+            --vintage-brown: #5c4033;
+            --vintage-gold: #cd7f32;
+            --card-bg: #fffdf9;
+        }
+
+        body {
+            font-family: 'Georgia', serif;
+            background-color: var(--vintage-bg);
+            color: var(--vintage-brown);
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            border-bottom: 2px dashed var(--vintage-brown);
+            padding-bottom: 10px;
+            width: 100%;
+            max-width: 1000px;
+        }
+
+        h1 { margin: 5px 0; }
+        
+        .game-container {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 30px;
+            width: 100%;
+            max-width: 1000px;
+        }
+
+        @media (min-width: 768px) {
+            .game-container { grid-template-columns: 1fr 2fr; }
+        }
+
+        /* Sección de Sobres y Trivia */
+        .controls-section {
+            background: var(--card-bg);
+            padding: 20px;
+            border: 3px double var(--vintage-brown);
+            border-radius: 10px;
+            box-shadow: 3px 3px 10px rgba(0,0,0,0.1);
+            height: fit-content;
+        }
+
+        .envelope-zone {
+            text-align: center;
+            padding: 20px;
+            border: 2px dashed var(--vintage-gold);
+            background: #fff;
+            margin-bottom: 20px;
+            border-radius: 5px;
+        }
+
+        .btn {
+            background-color: var(--vintage-brown);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            font-size: 16px;
+            cursor: pointer;
+            border-radius: 5px;
+            font-family: inherit;
+            transition: 0.2s;
+        }
+
+        .btn:hover { background-color: var(--vintage-gold); }
+        .btn:disabled { background-color: #ccc; cursor: not-allowed; }
+
+        .trivia-box {
+            background: #fdfcf7;
+            padding: 15px;
+            border: 1px solid #ddd;
+            margin-top: 15px;
+            border-radius: 5px;
+        }
+
+        .trivia-options {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .pack-opening {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-top: 15px;
+            min-height: 120px;
+        }
+
+        /* Estilo de las Figuritas Sueltas */
+        .sticker-card {
+            width: 80px;
+            height: 110px;
+            border: 1px solid #bbb;
+            background: #eee;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            font-size: 11px;
+            text-align: center;
+            border-radius: 4px;
+            padding: 4px;
+            box-shadow: 2px 2px 5px rgba(0,0,0,0.05);
+            position: relative;
+        }
+
+        .sticker-card.obtained {
+            background: #fff;
+            border: 2px solid var(--vintage-gold);
+        }
+
+        .sticker-card .emoji { font-size: 28px; margin-bottom: 5px; }
+
+        /* Sección del Álbum */
+        .album-section {
+            background: var(--card-bg);
+            padding: 20px;
+            border: 3px double var(--vintage-brown);
+            border-radius: 10px;
+            box-shadow: 3px 3px 10px rgba(0,0,0,0.1);
+        }
+
+        .album-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
+            gap: 15px;
+        }
+
+        .album-slot {
+            height: 150px;
+            border: 2px dashed #bbb;
+            background: #f9f9f9;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 5px;
+            border-radius: 5px;
+            font-size: 12px;
+            transition: all 0.3s;
+        }
+
+        .album-slot.filled {
+            border: 2px solid var(--vintage-brown);
+            background: #fff;
+            box-shadow: 2px 2px 8px rgba(0,0,0,0.15);
+        }
+
+        .album-slot .slot-emoji { font-size: 40px; display: none; }
+        .album-slot.filled .slot-emoji { display: block; }
+        .album-slot.filled .slot-number { font-weight: bold; color: var(--vintage-gold); }
+        
+        .counter {
+            font-weight: bold;
+            font-size: 18px;
+            margin-bottom: 15px;
+            text-align: right;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>Gran Álbum de la Vestimenta Colonial</h1>
+        <p>Conmemoración del Año de la Independencia (1816)</p>
+    </header>
+
+    <div class="game-container">
+        
+        <div class="controls-section">
+            <div class="envelope-zone">
+                <h3>Tus Sobres: <span id="pack-count">1</span></h3>
+                <button class="btn" id="btn-open-pack" onclick="openPack()">Abrir Sobre (3 Figus)</button>
+            </div>
+
+            <div class="trivia-box">
+                <h4>📜 Conseguí un sobre gratis</h4>
+                <p id="trivia-question">Cargando pregunta sobre vestimenta...</p>
+                <div class="trivia-options" id="trivia-options"></div>
+                <p id="trivia-feedback" style="font-weight: bold; margin-top: 10px;"></p>
+            </div>
+
+            <h4 style="margin-top: 25px; text-align: center;">Último Sobre Abierto:</h4>
+            <div class="pack-opening" id="pack-opening-zone">
+                <p style="color: #888; font-style: italic; align-self: center;">Abrí un sobre para ver las figuritas</p>
+            </div>
+        </div>
+
+        <div class="album-section">
+            <div class="counter">Progreso: <span id="album-progress">0</span> / 19</div>
+            <div class="album-grid" id="album-grid">
+                </div>
+        </div>
+
+    </div>
+
+    <script>
+        // Listado de las 19 figuritas del año 1816
+        const dataset = [
+            { id: 1, name: "Peinetón de Carey", emoji: "👑" },
+            { id: 2, name: "Mantilla de Encaje", emoji: "🧣" },
+            { id: 3, name: "Vestido Corte Imperio", emoji: "👗" },
+            { id: 4, name: "Abanico de Seda", emoji: "🪭" },
+            { id: 5, name: "Galerón de Copa", emoji: "🎩" },
+            { id: 6, name: "Frac Elegante", emoji: "🧥" },
+            { id: 7, name: "Bastón con Puño de Oro", emoji: "🦯" },
+            { id: 8, name: "Levita de Paño", emoji: "🤵" },
+            { id: 9, name: "Poncho de Lana", emoji: "🧣" },
+            { id: 10, name: "Chiripá de Campo", emoji: "👖" },
+            { id: 11, name: "Botas de Potro", emoji: "👢" },
+            { id: 12, name: "Sombrero Panzón", emoji: "🤠" },
+            { id: 13, name: "Pañuelo de Cuello", emoji: "🧕" },
+            { id: 14, name: "Pechera con Volados", emoji: "👔" },
+            { id: 15, name: "Zapatitos con Hebilla", emoji: "🥿" },
+            { id: 16, name: "Sayal de Monje", emoji: "🤎" },
+            { id: 17, name: "Delantal de Lavandera", emoji: "🧺" },
+            { id: 18, name: "Ropas de Aguatero", emoji: "🪣" },
+            { id: 19, name: "Poncho Patrio", emoji: "🇦🇷" }
+        ];
+
+        // Preguntas para ganar sobres libres
+        const triviaQuestions = [
+            { q: "¿Qué accesorio de gran tamaño usaban las damas patricias fijado en el cabello?", a: "Peinetón de Carey", o: ["Galerón", "Peinetón de Carey", "Chiripá"] },
+            { q: "¿Qué prenda gaucha consistía en un lienzo que pasaba entre las piernas y se ataba a la cintura?", a: "Chiripá de Campo", o: ["Frac", "Levita", "Chiripá de Campo"] },
+            { q: "El sombrero alto, rígido y elegante de los caballeros se llamaba...", a: "Galerón de Copa", o: ["Galerón de Copa", "Sombrero Panzón", "Mantilla"] },
+            { q: "¿Con qué elemento de mano las damas enviaban señales discretas a los caballeros?", a: "Abanico de Seda", o: ["Bastón", "Abanico de Seda", "Pañuelo"] },
+            { q: "¿Qué calzado rústico de cuero crudo usaban los hombres de campo?", a: "Botas de Potro", o: ["Botas de Potro", "Zapatitos con Hebilla", "Sandalias"] }
+        ];
+
+        // Variables de control del juego
+        let ownedPacks = 1;
+        let album = new Set(); 
+
+        // Crea las cuadrículas vacías del álbum
+        function initAlbum() {
+            const grid = document.getElementById('album-grid');
+            grid.innerHTML = '';
+            dataset.forEach(figu => {
+                const slot = document.createElement('div');
+                slot.className = 'album-slot';
+                slot.id = `slot-${figu.id}`;
+                slot.innerHTML = `
+                    <div class="slot-number">${figu.id}</div>
+                    <div class="slot-emoji">${figu.emoji}</div>
+                    <div class="slot-name">${figu.name}</div>
+                `;
+                grid.appendChild(slot);
+            });
+            updateUI();
+        }
+
+        // Actualiza los contadores de la interfaz
+        function updateUI() {
+            document.getElementById('pack-count').innerText = ownedPacks;
+            document.getElementById('album-progress').innerText = album.size;
+            document.getElementById('btn-open-pack').disabled = ownedPacks <= 0;
+            
+            // Marcar las figuritas ya obtenidas
+            dataset.forEach(figu => {
+                const slot = document.getElementById(`slot-${figu.id}`);
+                if (album.has(figu.id)) {
+                    slot.classList.add('filled');
+                }
+            });
+
+            // Verificar si completó el juego
+            if (album.size === dataset.length) {
+                alert("¡Felicidades! Completaste todas las figuritas de la vestimenta de 1816. ¡Viva la Patria!");
+            }
+        }
+
+        // Trae una pregunta de trivia nueva
+        function loadTrivia() {
+            const feedback = document.getElementById('trivia-feedback');
+            feedback.innerText = "";
+            const randomQuestion = triviaQuestions[Math.floor(Math.random() * triviaQuestions.length)];
+            
+            document.getElementById('trivia-question').innerText = randomQuestion.q;
+            
+            const optionsZone = document.getElementById('trivia-options');
+            optionsZone.innerHTML = '';
+            
+            randomQuestion.o.forEach(opt => {
+                const btn = document.createElement('button');
+                btn.className = 'btn';
+                btn.style.backgroundColor = '#8c6d58';
+                btn.innerText = opt;
+                btn.onclick = () => checkAnswer(opt, randomQuestion.a);
+                optionsZone.appendChild(btn);
+            });
+        }
+
+        // Valida la respuesta elegida
+        function checkAnswer(selected, correct) {
+            const feedback = document.getElementById('trivia-feedback');
+            if (selected === correct) {
+                ownedPacks++;
+                feedback.innerHTML = "<span style='color: green;'>¡Correcto! Conocés nuestra historia. Ganaste 1 Sobre gratis ✉️</span>";
+                updateUI();
+            } else {
+                feedback.innerHTML = "<span style='color: red;'>Incorrecto. ¡Seguí intentando para ganar sobres!</span>";
+            }
+            setTimeout(loadTrivia, 2000); // Cambia de pregunta en 2 segundos
+        }
+
+        // Abre un sobre virtual sacando 3 cartas aleatorias
+        function openPack() {
+            if (ownedPacks <= 0) return;
+            ownedPacks--;
+
+            const openingZone = document.getElementById('pack-opening-zone');
+            openingZone.innerHTML = '';
+
+            for (let i = 0; i < 3; i++) {
+                const randomFigu = dataset[Math.floor(Math.random() * dataset.length)];
+                
+                let statusText = "¡Nueva!";
+                if (album.has(randomFigu.id)) {
+                    statusText = "Repetida";
+                } else {
+                    album.add(randomFigu.id); // Se pega automáticamente al salir en el sobre
+                }
+
+                const card = document.createElement('div');
+                card.className = "sticker-card obtained";
+                card.innerHTML = `
+                    <b style="color:var(--vintage-gold)">N° ${randomFigu.id}</b>
+                    <div class="emoji">${randomFigu.emoji}</div>
+                    <div style="font-weight:bold">${randomFigu.name}</div>
+                    <small style="color:${statusText==='¡Nueva!'?'green':'red'}">${statusText}</small>
+                `;
+                openingZone.appendChild(card);
+            }
+
+            updateUI();
+        }
+
+        // Ejecución al cargar la página
+        initAlbum();
+        loadTrivia();
+    </script>
+</body>
+</html>
